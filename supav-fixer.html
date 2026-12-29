@@ -1,0 +1,52 @@
+<!DOCTYPE html><meta charset="utf-8"><title>SuPav fixer</title>
+<body style="font:16px sans-serif;padding:32px"><h2>Choose your index.html</h2><input type="file" id="f" accept=".html"><pre id="log"></pre>
+<script id="t" type="text/plain">
+:root{--ink-mute:#64748B;--brand-blue:#0066CC;--orange:#C2410C;--orange-dark:#9A3412}
+.theme-btn{font-size:20px;padding:6px;color:var(--ink)}
+button.nav-link{background:none;border:0;font-family:inherit}
+.nav-item:focus-within .dropdown{opacity:1;visibility:visible;transform:none}
+.nav-contact{display:none}@media(max-width:1024px){.nav-contact{display:block}}
+.site-footer{--brand-blue:#6BB4FF}
+[data-theme=dark]{color-scheme:dark;--white:#050B18;--light-50:#0A1628;--light-100:#12213A;--ink:#F8FAFC;--ink-dim:#B6C2D6;--ink-mute:#8FA0BC;--brand-navy:#F8FAFC;--brand-blue:#6BB4FF;--line:#223252;--line-strong:#33476B}
+[data-theme=dark] :is(.site-header,.nav-menu,.dropdown,.trust-strip,.service-card,.tech-chip,#statsSection){background:#0E1A30}
+[data-theme=dark] section[style*="#fff"]{background:#0E1A30!important}
+[data-theme=dark] :is(.tab-btn.active,.scroll-top-btn){background:#0066CC;color:#fff}
+[data-theme=dark] .cta-section .btn{background:#fff}
+[data-theme=dark] .cta-section .btn:hover{background:#050B18;color:#fff}
+</script>
+<script id="j" type="text/plain">
+const root=document.documentElement,tb=document.getElementById('themeBtn');
+function setTheme(t){root.dataset.theme=t;tb.innerHTML='<i class="fas fa-'+(t==='dark'?'sun':'moon')+'"></i>';tb.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' mode')}
+let saved;try{saved=localStorage.getItem('theme')}catch(e){}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('theme',t)}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.activeElement.blur()});
+</script>
+<script>
+const wa='https://wa.me/918860951910';
+const fixes=[
+['Rating removed',/"aggregateRating"\s*:\s*\{[^}]*\},?/,''],
+['Header tagline',/An AI-First Digital Transformation Company/g,'Digital Transformation Company'],
+['AI First menu',/>AI First </g,'>AI Solutions <'],
+['Headline',/We <em>Engineer<\/em> with AI\./,'We <em>Engineer</em> What Comes Next.'],
+['Trust line',/Trusted by World's Best/,'Trusted by Schools and Businesses'],
+['Trusted Worldwide removed',/<span>Trusted Worldwide<\/span>/,''],
+['Keyboard menus',/<div class="nav-link"( onclick="toggleMobileDropdown\(this\)")>([\s\S]*?)<\/div>/g,'<button type="button" class="nav-link"$1>$2</button>'],
+['Mobile contact',/<\/nav>/,'<div class="nav-item nav-contact"><a href="contact.html" class="nav-link">Contact Us</a></div></nav>'],
+['Theme button',/<div class="header-cta">/,'$&<button type="button" class="theme-btn" id="themeBtn"></button>'],
+['WhatsApp button',/<button class="ai-chat-btn"[\s\S]*?<\/button>/,`<a class="ai-chat-btn" href="${wa}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>`],
+['Fake chat window removed',/<!-- AI Chat Window -->[\s\S]*?(?=<script>)/,''],
+['Chat code removed',/function toggleChat\(\)[\s\S]*?(?=<\/script>)/,''],
+['LinkedIn',/href="#"(><i class="fab fa-linkedin-in")/,'href="https://www.linkedin.com/company/supav-solutions/" aria-label="LinkedIn"$1'],
+['Twitter removed',/<a href="#"><i class="fab fa-twitter"><\/i><\/a>/,''],
+['Facebook',/href="#"(><i class="fab fa-facebook-f")/,'href="https://www.facebook.com/SuPavSolutions" aria-label="Facebook"$1'],
+['Instagram',/href="#"(><i class="fab fa-instagram")/,'href="https://www.instagram.com/supavsolutions" aria-label="Instagram"$1'],
+['Counters',/(data-target="(\d+)">)0</g,'$1$2<'],
+['Counter animation',/const count = \+counter\.innerText;/,"if(!counter.dataset.started){counter.dataset.started=1;counter.innerText=0}\n        const count = +counter.innerText;"],
+['Styles',/<\/style>/,()=>t.textContent+'</style>'],
+['Theme script',/<\/body>/,()=>'<script>'+j.textContent+'<\/script></body>']];
+f.onchange=async()=>{let s=await f.files[0].text();const out=[];
+for(const [n,r,v] of fixes){const before=s;s=s.replace(r,v);out.push((s===before?'NOT APPLIED  ':'done  ')+n)}
+log.textContent=out.join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/html'}));a.download='index.html';a.click()};
+</script>
